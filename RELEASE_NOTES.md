@@ -1,18 +1,18 @@
 ## What's in this release
 
-First public release of slide-whitespace-audit. Catches the common LLM/sub-agent failure where generated slide HTML has its content collapsed to the top of the viewport leaving a large empty area below, a problem the generating agent cannot self-detect because it reasons about content hierarchy rather than viewport pixel occupancy.
+Initial release of slide-deck-whitespace-batch-audit. Turns a multi-slide HTML deck served by a viewer with thumbnail navigation into a quantitative density report in one pass.
 
 ## Features
 
-- Grid-rasterization algorithm (100x56 cells over a 1280x720 viewport) that marks every cell whose center falls inside a content element's bounding rect, then reports `whiteRatio = 1 - cover`.
-- Content-element classification: text-bearing leaves, `<img>`, `<svg>`, `<video>`, `<canvas>`, and elements with computed `background-image`.
-- Visibility filter that drops `opacity:0`, `visibility:hidden`, `display:none`, off-viewport rects, and pointer-events-none decorations.
-- Four-band threshold table (healthy / borderline / over-sparse / deliberately-sparse-or-broken) with repair recommendations per band.
-- Repair pattern playbook: enlarge typography first, then add stat cells, impact rows, or footer callouts — in cost order.
-- Anti-pattern guidance: never inflate fonts past readability, never "fix" deliberately sparse hero / quote / formula slides, never count purely decorative backgrounds as content.
+- DOM-rasterization audit JS that projects text nodes, images, SVGs, canvases, and videos onto a 100×56 grid and computes white ratio + cover ratio + visible content-box count
+- Thumbnail-driven batch driver that iterates every slide in the deck via host-page clicks and reads the active slide id from the sidebar for stable row labels
+- Automatic GSAP timeline skip so the audit measures the final layout, not a mid-animation frame
+- Configurable iframe id, thumbnail selector, slide-id selector, and grid size for any viewer that follows the iframe-hosted-active-slide pattern
+- Fixed-width markdown-friendly output table ready to paste into a review document
 
 ## Known limitations
 
-- Designed for fixed-viewport layouts only. Free-flowing pages (blog posts, docs) are out of scope.
-- A full-viewport wrapper with a `background-image` will fool the algorithm into reporting `whiteRatio = 0.000`. The skill documents this and recommends an element exclusion list.
-- Must wait for entry animations to complete before sampling (typically by forcing the GSAP global timeline to its end state) or transient mid-animation states will skew results.
+- Assumes the active slide is hosted inside an iframe — for viewers that render slides in the host document, drop the iframe indirection and read `document` directly
+- Settle time between slide switches is a fixed sleep; image-heavy or transition-heavy decks may need to bump from 1.5s to 2.5–3s
+- Content detection is heuristic (media tags + non-empty text nodes); decorative wrappers are intentionally excluded so the white ratio reflects perceived content density rather than raw DOM occupancy
+- Animation skip only handles GSAP timelines; other animation libraries need an equivalent jump-to-end injected
