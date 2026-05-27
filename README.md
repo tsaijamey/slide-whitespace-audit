@@ -1,23 +1,23 @@
-# slide-deck-whitespace-batch-audit
+# slide-whitespace-audit
 
 > Powered by **[frago](https://frago.ai)** — An Agent OS that turns ad-hoc agent runs into reusable recipes.
 > Install: `uv tool install frago-cli`
 
 ## What this skill does
 
-This skill turns any web-based slide deck viewer with a thumbnail strip into a quantitative whitespace report. It drives the viewer via browser automation, clicks through every slide, and runs a DOM-rasterization audit on the active slide's iframe — projecting visible text and media elements onto a coarse grid and counting uncovered cells. The result is a single ranked table of white ratio, cover ratio, and content-box count per slide, surfacing under-filled or over-empty slides for redesign at a glance.
+This skill turns any 1280x720 (or other fixed-viewport) slide HTML into a quantitative density report. It rasterizes every visible text node, image, and SVG onto a coarse grid, computes the uncovered fraction of the viewport, and flags slides that fall into the common "sparse content collapsed at top, big empty area below" failure mode that LLM-generated slides exhibit. Outputs sortable per-slide whiteRatio, coverage, and threshold bands so reviewers can triage a deck in seconds.
 
 ## When to use
 
-This skill should be used when auditing a multi-slide HTML deck (rendered in a web viewer with thumbnail navigation) for whitespace/density anti-patterns across every slide in one pass. It drives the viewer via browser automation, clicks through each thumbnail, and runs a DOM-rasterization audit on the active slide iframe — emitting a side-by-side table of white ratio, cover ratio, and content-box count per slide so under-filled or over-empty slides can be ranked at a glance. Trigger phrases: audit whole deck, batch slide audit, deck whitespace report, scan all slides, slide density table, find empty slides in deck, deck-level layout audit, whiteRatio across deck, rank slides by whitespace, full-deck design review.
+This skill should be used when auditing slide HTML files (1280x720 or other fixed-viewport layouts) for the common design anti-pattern of excessive whitespace and insufficient information density. It computes a quantitative whiteRatio by rasterizing all visible content elements (text nodes, images, SVGs, canvases, videos) onto a coarse grid and calculating the uncovered fraction of the viewport. Use after an LLM or sub-agent generates slide HTML to catch under-filled layouts before review. Trigger phrases: whitespace audit, slide design audit, coverage ratio, information density check, slide layout review, check slide for empty space, audit my slides, slide HTML coverage analysis, design density check, layout density audit.
 
 ## Usage
 
-See [`skills/slide-deck-whitespace-batch-audit/SKILL.md`](skills/slide-deck-whitespace-batch-audit/SKILL.md) for the full skill definition.
+See [`skills/slide-whitespace-audit/SKILL.md`](skills/slide-whitespace-audit/SKILL.md) for the full skill definition.
 
 ## Keywords
 
-`slide-audit`, `whitespace`, `deck-review`, `dom-rasterization`, `layout-density`, `browser-automation`, `design-qa`
+`whitespace`, `slide-design`, `coverage-ratio`, `layout-audit`, `information-density`, `html-analysis`
 
 ## About this skill
 
