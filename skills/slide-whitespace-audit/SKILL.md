@@ -58,7 +58,15 @@ When `whiteRatio` is too high and the slide isn't deliberately sparse, prefer th
 
 Return a single object per slide: `{ slide_id, whiteRatio, coverRatio, contentBoxes, threshold_band, suggested_repairs[] }`. For batch runs, return an array sorted by `whiteRatio` descending.
 
+## Example runners
 
+The algorithm above is viewer-agnostic. The `examples/` directory ships shell drivers for specific deck viewers — copy/adapt the closest one rather than re-deriving:
+
+| Viewer | Script | Notes |
+|---|---|---|
+| frago `knowledge_slides` workflow | [`examples/audit-deck-frago-knowledge-slides.sh`](examples/audit-deck-frago-knowledge-slides.sh) | Requires `frago` CLI in PATH. Drives the viewer's `.thumb-item` thumbnail strip and audits the active `#main-frame` iframe. Pass the deck `data_dir` as the first argument. |
+
+Each example pins its viewer's DOM contract (selectors, iframe id) inline — they are intentionally not parameterized, because a different viewer needs a different example, not a generic switch.
 
 ---
 

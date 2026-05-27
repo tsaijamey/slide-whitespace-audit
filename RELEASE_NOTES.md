@@ -1,18 +1,20 @@
 ## What's in this release
 
-First public release of slide-whitespace-audit. Catches the common LLM/sub-agent failure where generated slide HTML has its content collapsed to the top of the viewport leaving a large empty area below, a problem the generating agent cannot self-detect because it reasons about content hierarchy rather than viewport pixel occupancy.
+v0.1.2 adds a ready-to-run batch driver for the [frago `knowledge_slides`](https://github.com/tsaijamey/frago) deck viewer, so users of that workflow can scan a whole deck for whitespace anti-patterns with a single command. The audit algorithm and thresholds are unchanged from v0.1.0.
 
-## Features
+## Note on v0.1.1
 
-- Grid-rasterization algorithm (100x56 cells over a 1280x720 viewport) that marks every cell whose center falls inside a content element's bounding rect, then reports `whiteRatio = 1 - cover`.
-- Content-element classification: text-bearing leaves, `<img>`, `<svg>`, `<video>`, `<canvas>`, and elements with computed `background-image`.
-- Visibility filter that drops `opacity:0`, `visibility:hidden`, `display:none`, off-viewport rects, and pointer-events-none decorations.
-- Four-band threshold table (healthy / borderline / over-sparse / deliberately-sparse-or-broken) with repair recommendations per band.
-- Repair pattern playbook: enlarge typography first, then add stat cells, impact rows, or footer callouts — in cost order.
-- Anti-pattern guidance: never inflate fonts past readability, never "fix" deliberately sparse hero / quote / formula slides, never count purely decorative backgrounds as content.
+v0.1.1 was published in error: an automated skill-publish pass re-derived the skill under a new name (`slide-deck-whitespace-batch-audit`) and deleted the original `slide-whitespace-audit` files. v0.1.2 reverts that change and adds the intended example runner. If you installed v0.1.1, uninstall it and reinstall v0.1.2 (`gh skill uninstall tsaijamey/slide-whitespace-audit` followed by `gh skill install tsaijamey/slide-whitespace-audit`).
 
-## Known limitations
+## What's new in v0.1.2
 
-- Designed for fixed-viewport layouts only. Free-flowing pages (blog posts, docs) are out of scope.
-- A full-viewport wrapper with a `background-image` will fool the algorithm into reporting `whiteRatio = 0.000`. The skill documents this and recommends an element exclusion list.
-- Must wait for entry animations to complete before sampling (typically by forcing the GSAP global timeline to its end state) or transient mid-animation states will skew results.
+- `skills/slide-whitespace-audit/examples/audit-deck-frago-knowledge-slides.sh` — batch driver for the frago `knowledge_slides` viewer. Iterates the thumbnail strip, switches each slide, runs the audit JS in the active `#main-frame` iframe, and prints `idx | slide_id | white | cover | boxes`.
+- Required positional arg: `DATA_DIR` (the deck data directory).
+- Optional env overrides: `FRAGO_BIN` (frago CLI path), `RECIPE_NAME` (default `knowledge_slides`), `GROUP` (chrome tab group, default `audit-deck`), `SETTLE_MS` (per-slide settle delay, default `1500`).
+- Viewer DOM selectors (`.thumb-item`, `#main-frame`, `.thumb-item.active .thumb-num`) are intentionally hard-coded — they are the viewer's contract, not configurable inputs. A different viewer needs a separate example, not a flag.
+- SKILL.md gains an `## Example runners` section indexing the `examples/` directory so future viewer adapters can be added the same way.
+- No new runtime dependencies. The script runs on bash + the `frago` CLI + standard unix tools (awk/grep/sed/tr).
+
+## Carryover from v0.1.0
+
+The core algorithm (100x56 grid rasterization), four-band threshold table, repair-pattern playbook, and anti-pattern guidance are unchanged. See the v0.1.0 release notes for the full algorithm summary.
